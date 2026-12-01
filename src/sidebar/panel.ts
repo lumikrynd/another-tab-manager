@@ -1,4 +1,8 @@
+import * as constants from '../constants.ts'
+
+const mainWindow = await getMainWindow();
 const contentBox = getContentBox()
+
 updateContent();
 
 browser.tabs.onUpdated.addListener(updateContent);
@@ -15,10 +19,21 @@ async function updateContent() {
   ]);
 
   contentBox.innerHTML = '';
+
+  const test = basicTabElement(`Base page: ${mainWindow}, this: ${window.id ?? -1}`);
+  contentBox.appendChild(test)
+
   for (const tab of tabs) {
     const node = createTabElement(tab, window);
     contentBox.appendChild(node)
   }
+}
+
+function basicTabElement(text: string) {
+  const node = document.createElement("div");
+  node.innerHTML = text;
+  node.setAttribute("title", text)
+  return node;
 }
 
 function createTabElement(
@@ -67,4 +82,13 @@ function createTabText(tab: browser.tabs.Tab): string {
   const window = tab.windowId ?? "?";
 
   return `${id} (${window}) - "${title}"`
+}
+
+function getMainWindow(): Promise<number> {
+  const response = browser.runtime
+    .sendMessage(constants.mainMessage)
+    .then((a) => a as number)
+    .catch((_) => Promise.resolve(-2));
+
+  return response;
 }

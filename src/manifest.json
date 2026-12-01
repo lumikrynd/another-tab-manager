@@ -15,5 +15,10 @@
     "default_icon": "icons/bookmark-book.svg",
     "default_title" : "my-sidebar",
     "default_panel": "sidebar/panel.html"
+  },
+
+  "background": {
+    "scripts": ["background.js"],
+    "type": "module"
   }
 }
