@@ -1,0 +1,10 @@
+#! /usr/bin/env bash
+
+if ! npx tsc; then
+  echo "Build error"
+  exit
+fi
+
+./copy-statics
+npx vite build --config vite.sidebar.ts
+npx vite build --config vite.background.ts
