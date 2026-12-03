@@ -1,13 +1,13 @@
 import { defineConfig } from 'vite'
+import { sharedConfig } from './vite.shared.ts'
 
 export default defineConfig({
-  root: "src",
+  ...sharedConfig,
   build: {
+    ...sharedConfig.build,
     lib: {
       entry: ['background.ts'],
       name: "background"
     },
-    outDir: '../dist',
   },
-  mode: 'production'
 })
