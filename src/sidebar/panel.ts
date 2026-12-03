@@ -20,7 +20,7 @@ async function updateContent() {
 
   contentBox.innerHTML = '';
 
-  const test = basicDivElement(`Base page: ${mainWindow ?? "ERROR"}, this: ${window.id ?? -1}`);
+  const test = basicDivElement(`Base page: ${mainWindow}, this: ${window.id ?? -1}`);
   contentBox.appendChild(test)
 
   for (const tab of tabs) {
@@ -81,13 +81,12 @@ function createTabText(tab: browser.tabs.Tab): string {
   return `${id} (${window}) - "${title}"`
 }
 
-function getMainWindow(): Promise<number | null> {
+function getMainWindow(): Promise<number> {
   const response = browser.runtime
     .sendMessage(constants.mainMessage)
     .then((a) => a as number)
     .catch((_) => {
-      console.error("Failed to retrieve main window id");
-      return Promise.resolve(null)
+      throw Error("Failed to retrieve main window id")
     });
 
   return response;
