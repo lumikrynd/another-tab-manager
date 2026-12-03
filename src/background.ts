@@ -43,3 +43,15 @@ async function retrieveMain(): Promise<number> {
   const val = raw[MAIN];
   return val as number
 }
+
+// browser.tabs.onActivated.addListener(CollectInactiveTabs);
+
+/** Keep inactive tabs in the main window */
+async function CollectInactiveTabs(activeInfo: browser.tabs._OnActivatedActiveInfo) {
+  if (activeInfo.previousTabId == null) return;
+
+  const main = await retrieveMain();
+  if (activeInfo.windowId == main) return;
+
+  browser.tabs.move(activeInfo.previousTabId, { index: -1, windowId: main });
+}

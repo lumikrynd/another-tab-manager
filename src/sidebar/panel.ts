@@ -1,6 +1,7 @@
 import * as constants from '../constants.ts'
 
 const mainWindow = await getMainWindow();
+const currentWindow = browser.windows.WINDOW_ID_CURRENT;
 const contentBox = getContentBox()
 
 updateContent();
@@ -47,16 +48,28 @@ function createTabElement(
     node.setAttribute("state", tabState);
   }
 
-  node.addEventListener("click", _ => {
-    if (tab.id !== undefined) {
-      tabSetActive(tab.id)
-    }
-  })
+  if (tab.id !== undefined) {
+    node.addEventListener("click", async _ => {
+      await makeTabActive(tab)
+    })
+  }
   return node;
 }
 
-function tabSetActive(changeTo: number) {
-  browser.tabs.update(changeTo, { active: true })
+/** Make tab active in the current window */
+async function makeTabActive(tab: browser.tabs.Tab) {
+  if (tab.id == null || tab.windowId == null)
+    return;
+
+  if (tab.windowId == currentWindow) {
+    browser.tabs.update(tab.id, { active: true })
+    return
+  }
+
+  // probably better to use the method I added in background.ts
+  const old = (await browser.tabs.query({windowId: currentWindow, active: true}))[0].id!;
+  browser.tabs.move(tab.id, { index: -1, windowId: currentWindow })
+  browser.tabs.move(old, { index: -1, windowId: mainWindow })
 }
 
 function getTabState(tab: browser.tabs.Tab, window: browser.windows.Window) {
