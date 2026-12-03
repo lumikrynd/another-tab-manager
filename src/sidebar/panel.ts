@@ -84,11 +84,14 @@ function createTabText(tab: browser.tabs.Tab): string {
   return `${id} (${window}) - "${title}"`
 }
 
-function getMainWindow(): Promise<number> {
+function getMainWindow(): Promise<number | string> {
   const response = browser.runtime
     .sendMessage(constants.mainMessage)
     .then((a) => a as number)
-    .catch((_) => Promise.resolve(-2));
+    .catch((_) => {
+      console.error("Failed to retrieve main window id");
+      return Promise.resolve("ERROR")
+    });
 
   return response;
 }
