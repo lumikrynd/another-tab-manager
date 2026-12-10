@@ -1,4 +1,5 @@
 import * as constants from '../constants.ts'
+import * as data from '../tab-structure/data-structure.ts'
 
 const mainWindow = await getMainWindow();
 const currentWindow = await getCurrentWindow();
@@ -15,7 +16,7 @@ browser.tabs.onActivated.addListener(updateContent);
 
 async function updateContent() {
   const [tabs, window] = await Promise.all([
-    browser.tabs.query({}),
+    getTabs(),
     browser.windows.getCurrent(),
   ]);
 
@@ -30,6 +31,11 @@ async function updateContent() {
   }
 }
 
+async function getTabs(): Promise<data.TabCollection> {
+    let raw = await browser.tabs.query({});
+    return data.TabCollection.createFromTabs(raw);
+}
+
 function basicDivElement(text: string) {
   const node = document.createElement("div");
   node.innerHTML = text;
@@ -38,7 +44,7 @@ function basicDivElement(text: string) {
 }
 
 function createTabElement(
-  tab: browser.tabs.Tab,
+  tab: data.Tab,
   window: browser.windows.Window) {
   const text = createTabText(tab);
   const node = basicDivElement(text);
@@ -48,7 +54,7 @@ function createTabElement(
     node.setAttribute("state", tabState);
   }
 
-  if (!tab.active && tab.id !== undefined) {
+  if (!tab.active) {
     node.addEventListener("click", async _ => {
       await makeTabActive(tab)
     })
@@ -57,26 +63,23 @@ function createTabElement(
 }
 
 /** Make tab active in the current window */
-async function makeTabActive(tab: browser.tabs.Tab) {
-  if (tab.id == null || tab.windowId == null)
-    return;
-
+async function makeTabActive(tab: data.Tab) {
   if (tab.windowId == currentWindow) {
     browser.tabs.update(tab.id, { active: true })
     return
   }
 
   // probably better to use the method I added in background.ts
-  const old = (await browser.tabs.query({windowId: currentWindow, active: true}))[0].id!;
+  const old = (await browser.tabs.query({ windowId: currentWindow, active: true }))[0].id!;
   browser.tabs.move(tab.id, { index: -1, windowId: currentWindow })
   browser.tabs.move(old, { index: -1, windowId: mainWindow })
 }
 
-function getTabState(tab: browser.tabs.Tab, window: browser.windows.Window) {
+function getTabState(tab: data.Tab, window: browser.windows.Window) {
   if (tab.active) {
     return (tab.windowId == window.id) ? "current" : "other";
   }
-  return tab.discarded ?? false ? null : "loaded";
+  return tab.discarded ? null : "loaded";
 }
 
 function getContentBox(): Element {
@@ -86,10 +89,10 @@ function getContentBox(): Element {
   return x
 }
 
-function createTabText(tab: browser.tabs.Tab): string {
-  const id = tab.id?.toString() ?? "undefined";
-  const title = tab.title ?? "";
-  const window = tab.windowId ?? "?";
+function createTabText(tab: data.Tab): string {
+  const id = tab.id.toString();
+  const title = tab.title;
+  const window = tab.windowId;
 
   return `${id} (${window}) - "${title}"`
 }
