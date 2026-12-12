@@ -1,20 +1,14 @@
 import * as constants from '../constants.ts'
 import * as data from '../tab-structure/data-structure.ts'
+import * as logic from '../tab-structure/logic.ts'
 
 const mainWindow = await getMainWindow();
 const currentWindow = await getCurrentWindow();
 const contentBox = getContentBox()
 
-updateContent();
+logic.registerRender(renderTabs)
 
-browser.tabs.onUpdated.addListener(updateContent);
-browser.tabs.onRemoved.addListener(updateContent);
-browser.tabs.onCreated.addListener(updateContent);
-browser.tabs.onMoved.addListener(updateContent);
-browser.tabs.onActivated.addListener(updateContent);
-
-
-async function updateContent() {
+async function renderTabs() {
   const [tabs, window] = await Promise.all([
     getTabs(),
     browser.windows.getCurrent(),
@@ -32,8 +26,14 @@ async function updateContent() {
 }
 
 async function getTabs(): Promise<data.TabCollection> {
-    let raw = await browser.tabs.query({});
-    return data.TabCollection.createFromTabs(raw);
+  return logic.getTabs()
+    .then(
+      x => x,
+      e => {
+        console.log(e);
+        return data.TabCollection.createEmpty()
+      }
+    )
 }
 
 function basicDivElement(text: string) {

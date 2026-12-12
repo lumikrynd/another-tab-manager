@@ -19,12 +19,22 @@ export class TabCollection implements Iterable<Tab> {
     return c;
   }
 
+  static fromSerialized(serialized: string): TabCollection {
+    let temp = JSON.parse(serialized);
+    let rawTabs = temp.inner as BrowserTabLike[]
+    return this.createFromTabs(rawTabs);
+  }
+
+  serialize(): string {
+    return JSON.stringify(this);
+  }
+
   Append(tab: BrowserTabLike): void {
     let t = new Tab(tab);
     this.inner.push(t);
   }
 
-  *[Symbol.iterator](): Generator<Tab>{
+  *[Symbol.iterator](): Generator<Tab> {
     for (const tab of this.inner) {
       yield tab;
     }
