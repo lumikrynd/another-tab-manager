@@ -1,7 +1,7 @@
 import * as constants from '../constants.ts'
 
 const mainWindow = await getMainWindow();
-const currentWindow = browser.windows.WINDOW_ID_CURRENT;
+const currentWindow = await getCurrentWindow();
 const contentBox = getContentBox()
 
 updateContent();
@@ -103,4 +103,9 @@ function getMainWindow(): Promise<number> {
     });
 
   return response;
+}
+
+async function getCurrentWindow(): Promise<number | undefined> {
+  let window = await browser.windows.getCurrent()
+  return window.id;
 }
