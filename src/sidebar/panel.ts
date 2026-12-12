@@ -48,7 +48,7 @@ function createTabElement(
     node.setAttribute("state", tabState);
   }
 
-  if (tab.id !== undefined) {
+  if (!tab.active && tab.id !== undefined) {
     node.addEventListener("click", async _ => {
       await makeTabActive(tab)
     })
