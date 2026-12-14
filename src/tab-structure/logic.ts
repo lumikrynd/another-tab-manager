@@ -51,7 +51,9 @@ async function updated(
 async function deleted(
   tabId: number,
   removeInfo: browser.tabs._OnRemovedRemoveInfo) {
-  await rebuild_everything();
+  let tabs = await getTabs();
+  tabs.remove(tabId);
+  await storeTabs(tabs);
 
   makeWindowsRender();
 }

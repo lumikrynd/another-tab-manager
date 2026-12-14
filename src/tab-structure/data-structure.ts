@@ -34,6 +34,12 @@ export class TabCollection implements Iterable<Tab> {
     this.inner.push(t);
   }
 
+  remove(tabId: number) {
+    let index = this.inner.findIndex((tab) => tab.id == tabId);
+    assert(index >= 0);
+    this.inner.splice(index, 1);
+  }
+
   *[Symbol.iterator](): Generator<Tab> {
     for (const tab of this.inner) {
       yield tab;
