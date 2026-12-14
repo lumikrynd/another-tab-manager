@@ -1,14 +1,18 @@
 import { assert } from "../Utility";
 import * as data from "./data-structure";
 
-export async function initialize() {
-  await browser.storage.local.clear();
-  await initializeStorage();
+export function register_events() {
+  browser.runtime.onStartup.addListener(initialize);
 
   browser.tabs.onUpdated.addListener(updated);
   browser.tabs.onRemoved.addListener(deleted);
   browser.tabs.onCreated.addListener(created);
   browser.tabs.onActivated.addListener(activated);
+}
+
+export async function initialize() {
+  await browser.storage.local.clear();
+  await initializeStorage();
 }
 
 export async function getTabs(): Promise<data.TabCollection> {

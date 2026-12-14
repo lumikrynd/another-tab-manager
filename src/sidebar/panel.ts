@@ -8,6 +8,8 @@ const contentBox = getContentBox()
 
 logic.registerRender(renderTabs)
 
+await renderTabs();
+
 async function renderTabs() {
   const [tabs, window, activeTabs] = await Promise.all([
     getTabs(),
