@@ -64,8 +64,9 @@ async function deleted(
 
 async function created(
   tab: browser.tabs.Tab) {
-  await rebuild_everything();
-
+  let tabs = await getTabs();
+  tabs.Append(tab);
+  await storeTabs(tabs);
   makeWindowsRender();
 }
 
