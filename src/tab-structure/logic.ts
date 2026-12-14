@@ -65,8 +65,6 @@ async function created(
 
 async function activated(
   activeInfo: browser.tabs._OnActivatedActiveInfo) {
-  await rebuild_everything();
-
   makeWindowsRender();
 }
 

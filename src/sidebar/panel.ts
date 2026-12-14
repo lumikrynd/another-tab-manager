@@ -9,9 +9,14 @@ const contentBox = getContentBox()
 logic.registerRender(renderTabs)
 
 async function renderTabs() {
-  const [tabs, window] = await Promise.all([
+  const [tabs, window, activeTabs] = await Promise.all([
     getTabs(),
     browser.windows.getCurrent(),
+    browser.tabs.query({ active: true }).then(
+      tabs => tabs
+        .map(t => t.id)
+        .filter(x => x != null)
+    ),
   ]);
 
   contentBox.innerHTML = '';
@@ -20,7 +25,8 @@ async function renderTabs() {
   contentBox.appendChild(test)
 
   for (const tab of tabs) {
-    const node = createTabElement(tab, window);
+    const isActive = activeTabs.some(id => id == tab.id);
+    const node = createTabElement(tab, isActive, window);
     contentBox.appendChild(node)
   }
 }
@@ -45,16 +51,17 @@ function basicDivElement(text: string) {
 
 function createTabElement(
   tab: data.Tab,
+  isActive: boolean,
   window: browser.windows.Window) {
   const text = createTabText(tab);
   const node = basicDivElement(text);
 
-  const tabState = getTabState(tab, window);
+  const tabState = getTabState(tab, isActive, window);
   if (tabState) {
     node.setAttribute("state", tabState);
   }
 
-  if (!tab.active) {
+  if (!isActive) {
     node.addEventListener("click", async _ => {
       await makeTabActive(tab)
     })
@@ -70,13 +77,17 @@ async function makeTabActive(tab: data.Tab) {
   }
 
   // probably better to use the method I added in background.ts
+  // (for keeping inactive tabs in the main window)
   const old = (await browser.tabs.query({ windowId: currentWindow, active: true }))[0].id!;
   browser.tabs.move(tab.id, { index: -1, windowId: currentWindow })
   browser.tabs.move(old, { index: -1, windowId: mainWindow })
 }
 
-function getTabState(tab: data.Tab, window: browser.windows.Window) {
-  if (tab.active) {
+function getTabState(
+  tab: data.Tab,
+  isActive: boolean,
+  window: browser.windows.Window) {
+  if (isActive) {
     return (tab.windowId == window.id) ? "current" : "other";
   }
   return tab.discarded ? null : "loaded";

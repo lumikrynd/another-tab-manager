@@ -45,7 +45,6 @@ export class Tab {
   id: number;
   title: string;
   windowId: number;
-  active: boolean;
   discarded: boolean;
 
   constructor(tab: BrowserTabLike) {
@@ -56,7 +55,6 @@ export class Tab {
     this.id = tab.id;
     this.title = tab.title;
     this.windowId = tab.windowId;
-    this.active = tab.active;
     this.discarded = tab.discarded ?? true;
   }
 }
@@ -67,6 +65,5 @@ export interface BrowserTabLike {
   id?: number | undefined;
   title?: string | undefined;
   windowId?: number | undefined;
-  active: boolean;
   discarded?: boolean | undefined;
 }
