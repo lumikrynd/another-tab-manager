@@ -35,15 +35,27 @@ export class TabCollection implements Iterable<Tab> {
   }
 
   remove(tabId: number) {
-    let index = this.inner.findIndex((tab) => tab.id == tabId);
-    assert(index >= 0);
+    let index = this.getIndex(tabId);
     this.inner.splice(index, 1);
+  }
+
+  updateTab(tab: BrowserTabLike) {
+    let t = new Tab(tab);
+    let index = this.getIndex(t.id);
+    // might want to copy over info from the old tab in the future.
+    this.inner.splice(index, 1, t)
   }
 
   *[Symbol.iterator](): Generator<Tab> {
     for (const tab of this.inner) {
       yield tab;
     }
+  }
+
+  private getIndex(id: number) : number {
+    let index = this.inner.findIndex((tab) => tab.id == id);
+    assert(index >= 0, )
+    return index;
   }
 }
 

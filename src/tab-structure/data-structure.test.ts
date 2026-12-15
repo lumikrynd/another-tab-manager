@@ -27,6 +27,27 @@ test('delete', () => {
   expect(ids).toStrictEqual([1, 2, 4]);
 })
 
+test('update', () => {
+  let rawTabs = [
+    createBrowserTab(1, "1"),
+    createBrowserTab(2, "2"),
+    createBrowserTab(3, "3"),
+    createBrowserTab(4, "4"),
+  ];
+
+  let change = createBrowserTab(3, "updated");
+
+  let structure = data.TabCollection.createFromTabs(rawTabs);
+
+  rawTabs[2] = change;
+  let expected = data.TabCollection.createFromTabs(rawTabs)
+
+  expect(structure).not.toStrictEqual(expected);
+
+  structure.updateTab(change)
+  expect(structure).toStrictEqual(expected);
+})
+
 
 function createBrowserTab(
   id: number,

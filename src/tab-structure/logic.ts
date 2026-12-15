@@ -48,8 +48,9 @@ async function updated(
   tabId: number,
   changeInfo: browser.tabs._OnUpdatedChangeInfo,
   tab: browser.tabs.Tab) {
-  await rebuild_everything();
-
+  await modifyTabs((tabs) => {
+    tabs.updateTab(tab);
+  })
   makeWindowsRender();
 }
 
