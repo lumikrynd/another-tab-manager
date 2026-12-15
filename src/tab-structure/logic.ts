@@ -56,24 +56,30 @@ async function updated(
 async function deleted(
   tabId: number,
   removeInfo: browser.tabs._OnRemovedRemoveInfo) {
-  let tabs = await getTabs();
-  tabs.remove(tabId);
-  await storeTabs(tabs);
+  await modifyTabs((tabs) => {
+    tabs.remove(tabId);
+  })
 
   makeWindowsRender();
 }
 
 async function created(
   tab: browser.tabs.Tab) {
-  let tabs = await getTabs();
-  tabs.Append(tab);
-  await storeTabs(tabs);
+  await modifyTabs((tabs) => {
+    tabs.Append(tab);
+  })
   makeWindowsRender();
 }
 
 async function activated(
   activeInfo: browser.tabs._OnActivatedActiveInfo) {
   makeWindowsRender();
+}
+
+async function modifyTabs(func: (t: data.TabCollection) => void) {
+  let tabs = await getTabs();
+  func(tabs);
+  await storeTabs(tabs);
 }
 
 /** Temporary logic which rebuild everything */
