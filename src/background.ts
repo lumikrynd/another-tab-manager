@@ -3,6 +3,8 @@ import * as constants from './constants.ts'
 import * as tabLogic from './tab-structure/logic.ts'
 
 browser.runtime.onStartup.addListener(initializeMainWindow);
+browser.runtime.onInstalled.addListener(initializeMainWindow);
+
 tabLogic.register_events();
 
 browser.runtime.onMessage.addListener((message: any) => {
