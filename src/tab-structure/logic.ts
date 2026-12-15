@@ -2,9 +2,6 @@ import { assert } from "../Utility";
 import * as data from "./data-structure";
 
 export function register_events() {
-  browser.runtime.onInstalled.addListener(initialize);
-  browser.runtime.onStartup.addListener(initialize);
-
   browser.tabs.onUpdated.addListener(updated);
   browser.tabs.onRemoved.addListener(deleted);
   browser.tabs.onCreated.addListener(created);
