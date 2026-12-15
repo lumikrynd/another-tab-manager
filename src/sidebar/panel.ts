@@ -1,22 +1,24 @@
 import * as constants from '../constants.ts'
+import * as data from '../tab-structure/data-structure.ts'
+import * as logic from '../tab-structure/logic.ts'
 
 const mainWindow = await getMainWindow();
 const currentWindow = await getCurrentWindow();
 const contentBox = getContentBox()
 
-updateContent();
+logic.registerRender(renderTabs)
 
-browser.tabs.onUpdated.addListener(updateContent);
-browser.tabs.onRemoved.addListener(updateContent);
-browser.tabs.onCreated.addListener(updateContent);
-browser.tabs.onMoved.addListener(updateContent);
-browser.tabs.onActivated.addListener(updateContent);
+await renderTabs();
 
-
-async function updateContent() {
-  const [tabs, window] = await Promise.all([
-    browser.tabs.query({}),
+async function renderTabs() {
+  const [tabs, window, activeTabs] = await Promise.all([
+    getTabs(),
     browser.windows.getCurrent(),
+    browser.tabs.query({ active: true }).then(
+      tabs => tabs
+        .map(t => t.id)
+        .filter(x => x != null)
+    ),
   ]);
 
   contentBox.innerHTML = '';
@@ -25,9 +27,21 @@ async function updateContent() {
   contentBox.appendChild(test)
 
   for (const tab of tabs) {
-    const node = createTabElement(tab, window);
+    const isActive = activeTabs.some(id => id == tab.id);
+    const node = createTabElement(tab, isActive, window);
     contentBox.appendChild(node)
   }
+}
+
+async function getTabs(): Promise<data.TabCollection> {
+  return logic.getTabs()
+    .then(
+      x => x,
+      e => {
+        console.log(e);
+        return data.TabCollection.createEmpty()
+      }
+    )
 }
 
 function basicDivElement(text: string) {
@@ -38,17 +52,18 @@ function basicDivElement(text: string) {
 }
 
 function createTabElement(
-  tab: browser.tabs.Tab,
+  tab: data.Tab,
+  isActive: boolean,
   window: browser.windows.Window) {
   const text = createTabText(tab);
   const node = basicDivElement(text);
 
-  const tabState = getTabState(tab, window);
+  const tabState = getTabState(tab, isActive, window);
   if (tabState) {
     node.setAttribute("state", tabState);
   }
 
-  if (!tab.active && tab.id !== undefined) {
+  if (!isActive) {
     node.addEventListener("click", async _ => {
       await makeTabActive(tab)
     })
@@ -57,26 +72,27 @@ function createTabElement(
 }
 
 /** Make tab active in the current window */
-async function makeTabActive(tab: browser.tabs.Tab) {
-  if (tab.id == null || tab.windowId == null)
-    return;
-
+async function makeTabActive(tab: data.Tab) {
   if (tab.windowId == currentWindow) {
     browser.tabs.update(tab.id, { active: true })
     return
   }
 
   // probably better to use the method I added in background.ts
-  const old = (await browser.tabs.query({windowId: currentWindow, active: true}))[0].id!;
+  // (for keeping inactive tabs in the main window)
+  const old = (await browser.tabs.query({ windowId: currentWindow, active: true }))[0].id!;
   browser.tabs.move(tab.id, { index: -1, windowId: currentWindow })
   browser.tabs.move(old, { index: -1, windowId: mainWindow })
 }
 
-function getTabState(tab: browser.tabs.Tab, window: browser.windows.Window) {
-  if (tab.active) {
+function getTabState(
+  tab: data.Tab,
+  isActive: boolean,
+  window: browser.windows.Window) {
+  if (isActive) {
     return (tab.windowId == window.id) ? "current" : "other";
   }
-  return tab.discarded ?? false ? null : "loaded";
+  return tab.discarded ? null : "loaded";
 }
 
 function getContentBox(): Element {
@@ -86,10 +102,10 @@ function getContentBox(): Element {
   return x
 }
 
-function createTabText(tab: browser.tabs.Tab): string {
-  const id = tab.id?.toString() ?? "undefined";
-  const title = tab.title ?? "";
-  const window = tab.windowId ?? "?";
+function createTabText(tab: data.Tab): string {
+  const id = tab.id.toString();
+  const title = tab.title;
+  const window = tab.windowId;
 
   return `${id} (${window}) - "${title}"`
 }
