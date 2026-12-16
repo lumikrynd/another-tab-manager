@@ -1,10 +1,10 @@
 import { browser } from '@wxt-dev/browser';
-import * as constants from '../constants.ts'
 import * as data from '../tab-structure/data-structure.ts'
 import * as logic from '../tab-structure/logic.ts'
 import * as pl from './panel-logic.ts'
+import * as mw from '../mainWindow.ts'
 
-const mainWindow = await getMainWindow();
+const mainWindow = await mw.getMain();
 const currentWindow = await getCurrentWindow();
 
 logic.registerRender(renderTabs)
@@ -17,7 +17,7 @@ async function renderTabs() {
     getActive(),
   ]);
 
-  let renderInfo: RenderInfo = {
+  let renderInfo: pl.RenderInfo = {
     activeTabs: activeTabs,
     mainWindow: mainWindow,
     currentWindow: currentWindow ?? -1,
@@ -55,17 +55,6 @@ function setContentNode(node: Element) {
     throw new Error('no content box???')
 
   old.replaceWith(node);
-}
-
-function getMainWindow(): Promise<number> {
-  const response = browser.runtime
-    .sendMessage(constants.mainMessage)
-    .then((a) => a as number)
-    .catch((_) => {
-      throw Error("Failed to retrieve main window id")
-    });
-
-  return response;
 }
 
 async function getCurrentWindow(): Promise<number | undefined> {
