@@ -8,3 +8,6 @@
   - Option page for said styling
 - Right click menu
   - Option page for modifying said right click menu
+
+
+- panel-logic further refactoring. Shouldn't depend on browser integration. Inject function that happens on click instead.
