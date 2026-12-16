@@ -15,7 +15,7 @@ export async function initialize() {
 
 export async function getTabs(): Promise<data.TabCollection> {
   let tabs = await retrieveTabs()
-  assert(tabs != null)
+  assert(tabs != null, "Couldn't retrieve tabs")
   return tabs;
 }
 

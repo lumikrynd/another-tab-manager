@@ -54,7 +54,7 @@ export class TabCollection implements Iterable<Tab> {
 
   private getIndex(id: number) : number {
     let index = this.inner.findIndex((tab) => tab.id == id);
-    assert(index >= 0, )
+    assert(index >= 0, "invalid index")
     return index;
   }
 }
@@ -66,9 +66,9 @@ export class Tab {
   discarded: boolean;
 
   constructor(tab: BrowserTabLike) {
-    assert(tab.id != null)
-    assert(tab.title != null)
-    assert(tab.windowId != null)
+    assert(tab.id != null, "Tab constructor: missing id")
+    assert(tab.title != null, "Tab constructor: missing title")
+    assert(tab.windowId != null, "Tab constructor: missing window id")
 
     this.id = tab.id;
     this.title = tab.title;
