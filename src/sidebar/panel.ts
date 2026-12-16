@@ -11,20 +11,25 @@ logic.registerRender(renderTabs)
 await renderTabs();
 
 async function renderTabs() {
-  const [tabs, window, activeTabs] = await Promise.all([
+  const [tabs, activeTabs] = await Promise.all([
     getTabs(),
-    browser.windows.getCurrent(),
     getActive(),
   ]);
 
+  let renderInfo: RenderInfo = {
+    activeTabs: activeTabs,
+    mainWindow: mainWindow,
+    currentWindow: currentWindow ?? -1,
+  };
+
   contentBox.innerHTML = '';
 
-  const test = basicDivElement(`Base page: ${mainWindow}, this: ${window.id ?? -1}`);
-  contentBox.appendChild(test)
+  const infoText = `Base page: ${renderInfo.mainWindow}, this: ${renderInfo.currentWindow}`;
+  const infoBox = basicDivElement(infoText);
+  contentBox.appendChild(infoBox)
 
   for (const tab of tabs) {
-    const isActive = activeTabs.some(id => id == tab.id);
-    const node = createTabElement(tab, isActive, window);
+    const node = createTabElement(tab, renderInfo);
     contentBox.appendChild(node)
   }
 }
@@ -57,44 +62,44 @@ function basicDivElement(text: string) {
 
 function createTabElement(
   tab: data.Tab,
-  isActive: boolean,
-  window: browser.windows.Window) {
+  info: RenderInfo) {
+  const isActive = info.activeTabs.some(id => id == tab.id);
   const text = createTabText(tab);
   const node = basicDivElement(text);
 
-  const tabState = getTabState(tab, isActive, window);
+  const tabState = getTabState(tab, isActive, info.currentWindow);
   if (tabState) {
     node.setAttribute("state", tabState);
   }
 
   if (!isActive) {
     node.addEventListener("click", async _ => {
-      await makeTabActive(tab)
+      await makeTabActive(tab, info)
     })
   }
   return node;
 }
 
 /** Make tab active in the current window */
-async function makeTabActive(tab: data.Tab) {
-  if (tab.windowId == currentWindow) {
+async function makeTabActive(tab: data.Tab, info: RenderInfo) {
+  if (tab.windowId == info.currentWindow) {
     browser.tabs.update(tab.id, { active: true })
     return
   }
 
   // probably better to use the method I added in background.ts
   // (for keeping inactive tabs in the main window)
-  const old = (await browser.tabs.query({ windowId: currentWindow, active: true }))[0].id!;
-  browser.tabs.move(tab.id, { index: -1, windowId: currentWindow })
-  browser.tabs.move(old, { index: -1, windowId: mainWindow })
+  const old = (await browser.tabs.query({ windowId: info.currentWindow, active: true }))[0].id!;
+  browser.tabs.move(tab.id, { index: -1, windowId: info.currentWindow })
+  browser.tabs.move(old, { index: -1, windowId: info.mainWindow })
 }
 
 function getTabState(
   tab: data.Tab,
   isActive: boolean,
-  window: browser.windows.Window) {
+  currentWindow: number) {
   if (isActive) {
-    return (tab.windowId == window.id) ? "current" : "other";
+    return (tab.windowId == currentWindow) ? "current" : "other";
   }
   return tab.discarded ? null : "loaded";
 }
@@ -129,3 +134,9 @@ async function getCurrentWindow(): Promise<number | undefined> {
   let window = await browser.windows.getCurrent()
   return window.id;
 }
+
+interface RenderInfo {
+  activeTabs: number[],
+  mainWindow: number,
+  currentWindow: number,
+};
