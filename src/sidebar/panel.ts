@@ -5,7 +5,6 @@ import * as logic from '../tab-structure/logic.ts'
 
 const mainWindow = await getMainWindow();
 const currentWindow = await getCurrentWindow();
-const contentBox = getContentBox()
 
 logic.registerRender(renderTabs)
 
@@ -23,16 +22,21 @@ async function renderTabs() {
     currentWindow: currentWindow ?? -1,
   };
 
-  contentBox.innerHTML = '';
+  const content = generateHtml(tabs, renderInfo);
+  setContentNode(content);
+}
 
+function generateHtml(tabs: data.TabCollection, renderInfo: RenderInfo) {
+  const content = document.createElement("div");
   const infoText = `Base page: ${renderInfo.mainWindow}, this: ${renderInfo.currentWindow}`;
   const infoBox = basicDivElement(infoText);
-  contentBox.appendChild(infoBox)
+  content.appendChild(infoBox);
 
   for (const tab of tabs) {
     const node = createTabElement(tab, renderInfo);
-    contentBox.appendChild(node)
+    content.appendChild(node);
   }
+  return content;
 }
 
 async function getActive(): Promise<number[]> {
@@ -105,11 +109,15 @@ function getTabState(
   return tab.discarded ? null : "loaded";
 }
 
-function getContentBox(): Element {
-  const x = document.querySelector("#content");
-  if (x == null)
+function setContentNode(node: Element) {
+  const id = "content"
+  node.id = id;
+
+  const old = document.querySelector("#" + id);
+  if (old == null)
     throw new Error('no content box???')
-  return x
+
+  old.replaceWith(node);
 }
 
 function createTabText(tab: data.Tab): string {
