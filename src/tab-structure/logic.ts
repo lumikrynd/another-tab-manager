@@ -1,3 +1,4 @@
+import { browser, type Browser } from '@wxt-dev/browser';
 import { assert } from "../Utility";
 import * as data from "./data-structure";
 
@@ -43,8 +44,8 @@ export function registerRender(func: () => Promise<void>) {
 
 async function updated(
   tabId: number,
-  changeInfo: browser.tabs._OnUpdatedChangeInfo,
-  tab: browser.tabs.Tab) {
+  changeInfo: Browser.tabs.OnUpdatedInfo,
+  tab: Browser.tabs.Tab) {
   await modifyTabs((tabs) => {
     tabs.updateTab(tab);
   })
@@ -53,7 +54,7 @@ async function updated(
 
 async function deleted(
   tabId: number,
-  removeInfo: browser.tabs._OnRemovedRemoveInfo) {
+  removeInfo: Browser.tabs.OnRemovedInfo) {
   await modifyTabs((tabs) => {
     tabs.remove(tabId);
   })
@@ -62,7 +63,7 @@ async function deleted(
 }
 
 async function created(
-  tab: browser.tabs.Tab) {
+  tab: Browser.tabs.Tab) {
   await modifyTabs((tabs) => {
     tabs.Append(tab);
   })
@@ -70,7 +71,7 @@ async function created(
 }
 
 async function activated(
-  activeInfo: browser.tabs._OnActivatedActiveInfo) {
+  activeInfo: Browser.tabs.OnActivatedInfo) {
   makeWindowsRender();
 }
 
@@ -103,7 +104,7 @@ function storeTabs(tabs: data.TabCollection): Promise<void> {
 async function retrieveTabs()
   : Promise<data.TabCollection | undefined> {
   const storage = await browser.storage.local.get(STORAGE_KEY)
-  const rawValue = storage[STORAGE_KEY];
+  const rawValue = storage[STORAGE_KEY] as string;
 
   if (rawValue == null)
     return undefined;

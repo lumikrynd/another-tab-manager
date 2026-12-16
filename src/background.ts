@@ -1,3 +1,4 @@
+import { browser } from '@wxt-dev/browser';
 import {initializeMainWindow, getMain} from './mainWindow.ts'
 import * as constants from './constants.ts'
 import * as tabLogic from './tab-structure/logic.ts'
@@ -13,9 +14,16 @@ browser.runtime.onMessage.addListener((message: any) => {
 });
 
 
+function registerStartup(init: () => any) {
+  browser.runtime.onStartup.addListener(init);
+  browser.runtime.onInstalled.addListener(init);
+}
+
 // browser.tabs.onActivated.addListener(CollectInactiveTabs);
+// Seems like this ain't possible anymore. wxt-dev doesn't have previous tab...
 
 /** Keep inactive tabs in the main window */
+/*
 async function CollectInactiveTabs(activeInfo: browser.tabs._OnActivatedActiveInfo) {
   if (activeInfo.previousTabId == null) return;
 
@@ -24,8 +32,4 @@ async function CollectInactiveTabs(activeInfo: browser.tabs._OnActivatedActiveIn
 
   browser.tabs.move(activeInfo.previousTabId, { index: -1, windowId: main });
 }
-
-function registerStartup(init: () => any) {
-  browser.runtime.onStartup.addListener(init);
-  browser.runtime.onInstalled.addListener(init);
-}
+*/

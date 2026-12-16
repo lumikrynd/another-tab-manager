@@ -12,13 +12,13 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
-    "@types/firefox-webext-browser": "^143.0.1",
     "@types/lodash": "^4.17.28",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@wxt-dev/browser": "^0.3.10",
     "lodash": "^4.18.1"
   }
 }

@@ -1,3 +1,4 @@
+import { browser, type Browser } from '@wxt-dev/browser';
 import lodash from "lodash";
 
 export async function initializeMainWindow() {
@@ -16,7 +17,7 @@ export async function initializeMainWindow() {
   return setMain(mainWindow);
 }
 
-export function setMain(window: browser.windows.Window | undefined): Promise<void> {
+export function setMain(window: Browser.windows.Window | undefined): Promise<void> {
   const mainWindowId = window?.id;
   if (mainWindowId == null)
     throw new Error('no main window id... Somehow');

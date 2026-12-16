@@ -1,3 +1,4 @@
+import { browser } from '@wxt-dev/browser';
 import * as constants from '../constants.ts'
 import * as data from '../tab-structure/data-structure.ts'
 import * as logic from '../tab-structure/logic.ts'

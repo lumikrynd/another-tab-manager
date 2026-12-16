@@ -10,7 +10,7 @@
     "rewriteRelativeImportExtensions": true,
     "outDir": "./dist",
     "rootDir": "./src",
-    "types": ["firefox-webext-browser", "vite/client"],
+    "types": ["vite/client"],
 
     /* Bundler mode */
     "moduleResolution": "bundler",
