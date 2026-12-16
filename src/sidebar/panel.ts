@@ -14,11 +14,7 @@ async function renderTabs() {
   const [tabs, window, activeTabs] = await Promise.all([
     getTabs(),
     browser.windows.getCurrent(),
-    browser.tabs.query({ active: true }).then(
-      tabs => tabs
-        .map(t => t.id)
-        .filter(x => x != null)
-    ),
+    getActive(),
   ]);
 
   contentBox.innerHTML = '';
@@ -31,6 +27,14 @@ async function renderTabs() {
     const node = createTabElement(tab, isActive, window);
     contentBox.appendChild(node)
   }
+}
+
+async function getActive(): Promise<number[]> {
+  return browser.tabs.query({ active: true }).then(
+    tabs => tabs
+      .map(t => t.id)
+      .filter(x => x != null)
+  )
 }
 
 async function getTabs(): Promise<data.TabCollection> {
