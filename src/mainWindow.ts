@@ -41,3 +41,14 @@ async function retrieveMain(): Promise<number> {
   const val = raw[MAIN];
   return val as number
 }
+
+/** Should only be called from non-primary tabs */
+export async function sendInactiveTabsToMain(): Promise<void> {
+  const [main, tabs] = await Promise.all([
+    getMain(),
+    browser.tabs.query({ active: false, currentWindow: true }),
+  ]);
+
+  let ids = tabs.map(t => t.id).filter(id => id != null)
+  await browser.tabs.move(ids, { index: -1, windowId: main })
+}

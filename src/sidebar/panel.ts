@@ -4,12 +4,17 @@ import * as logic from '../tab-structure/logic.ts'
 import * as pl from './panel-logic.ts'
 import * as mw from '../mainWindow.ts'
 
-const mainWindow = await mw.getMain();
-const currentWindow = await getCurrentWindow();
+const [mainWindow, currentWindow] = await Promise.all([
+  await mw.getMain(),
+  await getCurrentWindow(),
+])
 
 logic.registerRender(renderTabs)
 
 await renderTabs();
+
+if (mainWindow != currentWindow)
+  browser.tabs.onActivated.addListener(mw.sendInactiveTabsToMain)
 
 async function renderTabs() {
   const [tabs, activeTabs] = await Promise.all([
@@ -68,15 +73,11 @@ async function getCurrentWindow(): Promise<number | undefined> {
 
 /** Make tab active in the current window */
 async function makeTabActive(tab: data.Tab, info: pl.RenderInfo) {
-  if (tab.windowId == info.currentWindow) {
-    browser.tabs.update(tab.id, { active: true })
-    return
+  if (tab.windowId != info.currentWindow) {
+    browser.tabs.move(tab.id, { index: -1, windowId: info.currentWindow })
   }
 
-//TODO see if I can move tabs to the main window another way not depending on this.
-  const old = (await browser.tabs.query({ windowId: info.currentWindow, active: true }))[0].id!;
-  browser.tabs.move(tab.id, { index: -1, windowId: info.currentWindow })
-  browser.tabs.move(old, { index: -1, windowId: info.mainWindow })
+  browser.tabs.update(tab.id, { active: true })
 }
 
 async function closeTab(tab: data.Tab, info: pl.RenderInfo) {
