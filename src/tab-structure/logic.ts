@@ -28,8 +28,6 @@ async function initializeStorage() {
     tabs = data.TabCollection.createFromTabs(raw);
     await storeTabs(tabs);
   }
-
-  makeWindowsRender();
 }
 
 /** Will ensure the given function is called when the tabs should be re-rendered */
