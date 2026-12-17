@@ -1,4 +1,3 @@
-import { browser } from '@wxt-dev/browser';
 import * as data from '../tab-structure/data-structure.ts'
 
 export function generateHtml(tabs: data.TabCollection, renderInfo: RenderInfo) {
@@ -35,24 +34,10 @@ function createTabElement(
 
   if (!isActive) {
     node.addEventListener("click", async _ => {
-      await makeTabActive(tab, info)
+      await (info.functionality.clickTab ?? empty)(tab, info)
     })
   }
   return node;
-}
-
-/** Make tab active in the current window */
-async function makeTabActive(tab: data.Tab, info: RenderInfo) {
-  if (tab.windowId == info.currentWindow) {
-    browser.tabs.update(tab.id, { active: true })
-    return
-  }
-
-  // probably better to use the method I added in background.ts
-  // (for keeping inactive tabs in the main window)
-  const old = (await browser.tabs.query({ windowId: info.currentWindow, active: true }))[0].id!;
-  browser.tabs.move(tab.id, { index: -1, windowId: info.currentWindow })
-  browser.tabs.move(old, { index: -1, windowId: info.mainWindow })
 }
 
 function getTabState(
@@ -77,4 +62,13 @@ export interface RenderInfo {
   activeTabs: number[],
   mainWindow: number,
   currentWindow: number,
+  functionality: functionBinding,
 };
+
+export class functionBinding {
+  clickTab?: buttonFunc;
+}
+
+const empty = () => Promise.resolve()
+
+type buttonFunc = (tab: data.Tab, info: RenderInfo) => Promise<void>

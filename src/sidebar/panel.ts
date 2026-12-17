@@ -21,6 +21,9 @@ async function renderTabs() {
     activeTabs: activeTabs,
     mainWindow: mainWindow,
     currentWindow: currentWindow ?? -1,
+    functionality: {
+      clickTab: makeTabActive,
+    }
   };
 
   const content = pl.generateHtml(tabs, renderInfo);
@@ -60,4 +63,18 @@ function setContentNode(node: Element) {
 async function getCurrentWindow(): Promise<number | undefined> {
   let window = await browser.windows.getCurrent()
   return window.id;
+}
+
+/** Make tab active in the current window */
+async function makeTabActive(tab: data.Tab, info: pl.RenderInfo) {
+  if (tab.windowId == info.currentWindow) {
+    browser.tabs.update(tab.id, { active: true })
+    return
+  }
+
+  // probably better to use the method I added in background.ts
+  // (for keeping inactive tabs in the main window)
+  const old = (await browser.tabs.query({ windowId: info.currentWindow, active: true }))[0].id!;
+  browser.tabs.move(tab.id, { index: -1, windowId: info.currentWindow })
+  browser.tabs.move(old, { index: -1, windowId: info.mainWindow })
 }
