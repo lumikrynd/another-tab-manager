@@ -32,11 +32,28 @@ function createTabElement(
     node.setAttribute("state", tabState);
   }
 
-  if (!isActive) {
+  if (!isActive) { //TODO: IsActive should be injected in some way too... or have a separate action for active tabs
     node.addEventListener("click", async _ => {
       await (info.functionality.clickTab ?? empty)(tab, info)
     })
   }
+
+  node.onauxclick = async (event) => {
+    event.preventDefault();
+
+    switch (event.button) {
+      case 0:
+        break;
+      case 1:
+        await (info.functionality.middleClickTab ?? empty)(tab, info)
+        break;
+    }
+  }
+
+  node.oncontextmenu = (e) => {
+    e.preventDefault();
+  };
+
   return node;
 }
 
@@ -67,6 +84,7 @@ export interface RenderInfo {
 
 export class functionBinding {
   clickTab?: buttonFunc;
+  middleClickTab?: buttonFunc;
 }
 
 const empty = () => Promise.resolve()

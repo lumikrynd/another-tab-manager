@@ -23,6 +23,7 @@ async function renderTabs() {
     currentWindow: currentWindow ?? -1,
     functionality: {
       clickTab: makeTabActive,
+      middleClickTab: closeTab,
     }
   };
 
@@ -72,9 +73,12 @@ async function makeTabActive(tab: data.Tab, info: pl.RenderInfo) {
     return
   }
 
-  // probably better to use the method I added in background.ts
-  // (for keeping inactive tabs in the main window)
+//TODO see if I can move tabs to the main window another way not depending on this.
   const old = (await browser.tabs.query({ windowId: info.currentWindow, active: true }))[0].id!;
   browser.tabs.move(tab.id, { index: -1, windowId: info.currentWindow })
   browser.tabs.move(old, { index: -1, windowId: info.mainWindow })
+}
+
+async function closeTab(tab: data.Tab, info: pl.RenderInfo) {
+  browser.tabs.remove(tab.id);
 }
