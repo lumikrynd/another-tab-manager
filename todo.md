@@ -1,6 +1,6 @@
 # Stuff I want to do
 
-- (need fixing) Keep all tabs except active on the main window
+- (done) Keep all tabs except active on the main window
 - (done) Introduce independent tab datastructure to avoid being limited by native data-structure
   - (done) Require not regenerating everything shown each time as I do now.
 - Introduce layered tabs like in sideberry
@@ -10,4 +10,4 @@
   - Option page for modifying said right click menu
 
 
-- panel-logic further refactoring. Shouldn't depend on browser integration. Inject function that happens on click instead.
+- (done) panel-logic further refactoring. Shouldn't depend on browser integration. Inject function that happens on click instead.
