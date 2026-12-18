@@ -3,6 +3,7 @@ import * as data from '../tab-structure/data-structure.ts'
 import * as logic from '../tab-structure/logic.ts'
 import * as pl from './panel-logic.ts'
 import * as mw from '../mainWindow.ts'
+import * as act from '../actions/index.ts'
 
 const [mainWindow, currentWindow] = await Promise.all([
   await mw.getMain(),
@@ -27,8 +28,8 @@ async function renderTabs() {
     mainWindow: mainWindow,
     currentWindow: currentWindow ?? -1,
     functionality: {
-      clickTab: makeTabActive,
-      middleClickTab: closeTab,
+      clickTab: act.makeTabActive,
+      middleClickTab: act.closeTab,
     }
   };
 
@@ -69,17 +70,4 @@ function setContentNode(node: Element) {
 async function getCurrentWindow(): Promise<number | undefined> {
   let window = await browser.windows.getCurrent()
   return window.id;
-}
-
-/** Make tab active in the current window */
-async function makeTabActive(tab: data.Tab, info: pl.RenderInfo) {
-  if (tab.windowId != info.currentWindow) {
-    browser.tabs.move(tab.id, { index: -1, windowId: info.currentWindow })
-  }
-
-  browser.tabs.update(tab.id, { active: true })
-}
-
-async function closeTab(tab: data.Tab, info: pl.RenderInfo) {
-  browser.tabs.remove(tab.id);
 }
