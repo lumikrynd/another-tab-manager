@@ -1,4 +1,5 @@
 import * as data from '../tab-structure/data-structure.ts'
+import { type Action } from '../actions/index.ts'
 
 export function generateHtml(tabs: data.TabCollection, renderInfo: RenderInfo) {
   const content = document.createElement("div");
@@ -83,10 +84,8 @@ export interface RenderInfo {
 };
 
 export class functionBinding {
-  clickTab?: buttonFunc;
-  middleClickTab?: buttonFunc;
+  clickTab?: Action;
+  middleClickTab?: Action;
 }
 
 const empty = () => Promise.resolve()
-
-type buttonFunc = (tab: data.Tab, info: RenderInfo) => Promise<void>
