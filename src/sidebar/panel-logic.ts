@@ -3,9 +3,8 @@ import { type Action } from '../actions/index.ts'
 
 export function generateHtml(tabs: data.TabCollection, renderInfo: RenderInfo) {
   const content = document.createElement("div");
-  const infoText = `Base page: ${renderInfo.mainWindow}, this: ${renderInfo.currentWindow}`;
-  const infoBox = basicDivElement(infoText);
-  content.appendChild(infoBox);
+  const debugBox = createDebugElement(renderInfo);
+  content.appendChild(debugBox);
 
   for (const tab of tabs) {
     const node = createTabElement(tab, renderInfo);
@@ -89,3 +88,23 @@ export class functionBinding {
 }
 
 const empty = () => Promise.resolve()
+
+function createDebugElement(renderInfo: RenderInfo) {
+  const infoText = `Base page: ${renderInfo.mainWindow}, this: ${renderInfo.currentWindow}`;
+  const debugBox = basicDivElement(infoText);
+
+  debugBox.onclick = debugClick("onclick");
+  debugBox.onauxclick = debugClick("onauxclick");
+  debugBox.onmousedown = debugClick("onmousedown")
+  debugBox.onpointerdown = debugClick("onpointerdown")
+  debugBox.onmouseup = debugClick("onmouseup")
+  debugBox.onpointerup = debugClick("onpointerup")
+
+  return debugBox;
+}
+
+function debugClick(name: string): (event: MouseEvent) => Promise<void> {
+  return async function(event: MouseEvent) {
+    console.log(`${name} -- button: ${event.button}, buttons: ${event.buttons}`);
+  }
+}
