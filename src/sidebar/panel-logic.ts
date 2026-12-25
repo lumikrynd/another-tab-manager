@@ -33,10 +33,10 @@ function createTabElement(
     node.setAttribute("state", tabState);
   }
 
-  if (!isActive) { //TODO: IsActive should be injected in some way too... or have a separate action for active tabs
-    node.addEventListener("click", async _ => {
-      await (info.functionality.clickTab ?? empty)(tab, info)
-    })
+  //func.clickActiveTab could be used instead of null
+  let onclick = !isActive ? info.functionality.clickTab : null;
+  node.onclick = async _ => {
+    await (onclick ?? empty)(tab, info)
   }
 
   node.onauxclick = async (event) => {
