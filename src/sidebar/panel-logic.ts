@@ -1,5 +1,6 @@
 import * as data from '../tab-structure/data-structure.ts'
 import { type Action } from '../actions/index.ts'
+import * as debug from './debug.ts'
 
 export function generateHtml(tabs: data.TabCollection, renderInfo: RenderInfo) {
   const content = document.createElement("div");
@@ -91,31 +92,5 @@ const empty = () => Promise.resolve()
 
 function createDebugElement(renderInfo: RenderInfo) {
   const infoText = `Base page: ${renderInfo.mainWindow}, this: ${renderInfo.currentWindow}`;
-  const debugBox = basicDivElement(infoText);
-
-  debugBox.onclick = debugClick("onclick");
-  debugBox.onauxclick = debugClick("onauxclick");
-  debugBox.onmousedown = debugClick("onmousedown")
-  debugBox.onpointerdown = debugClick("onpointerdown")
-  debugBox.onmouseup = debugClick("onmouseup")
-  debugBox.onpointerup = debugClick("onpointerup")
-
-  preventRightClickContextMenu(debugBox);
-
-  return debugBox;
-}
-
-function debugClick(name: string): (event: MouseEvent) => Promise<void> {
-  return async function(event: MouseEvent) {
-    event.preventDefault()
-    console.log(`${name} -- button: ${event.button}, buttons: ${event.buttons}`);
-  }
-}
-
-function preventRightClickContextMenu(item: GlobalEventHandlers) {
-  item.oncontextmenu = (event: PointerEvent) => {
-    if (event.button === 2) {
-      event.preventDefault()
-    }
-  }
+  return debug.createDebugElement(infoText);
 }
