@@ -1,6 +1,7 @@
 import * as data from '../tab-structure/data-structure.ts'
 import { type Action } from '../actions/index.ts'
 import * as debug from './debug.ts'
+import * as pe from './panel-events.ts'
 
 export function generateHtml(tabs: data.TabCollection, renderInfo: RenderInfo) {
   const content = document.createElement("div");
@@ -35,25 +36,12 @@ function createTabElement(
 
   //func.clickActiveTab could be used instead of null
   let onclick = !isActive ? info.functionality.clickTab : null;
-  node.onclick = async _ => {
-    await (onclick ?? empty)(tab, info)
-  }
 
-  node.onauxclick = async (event) => {
-    event.preventDefault();
-
-    switch (event.button) {
-      case 0:
-        break;
-      case 1:
-        await (info.functionality.middleClickTab ?? empty)(tab, info)
-        break;
-    }
-  }
-
-  node.oncontextmenu = (e) => {
-    e.preventDefault();
-  };
+  pe.ConnectPanelEvents(node, {
+    id: `${tab.id}`,
+    leftClick: () => onclick?.(tab, info),
+    middleClick: () => info.functionality.middleClickTab?.(tab, info),
+  });
 
   return node;
 }
@@ -87,8 +75,6 @@ export class functionBinding {
   clickTab?: Action;
   middleClickTab?: Action;
 }
-
-const empty = () => Promise.resolve()
 
 function createDebugElement(renderInfo: RenderInfo) {
   const infoText = `Base page: ${renderInfo.mainWindow}, this: ${renderInfo.currentWindow}`;
