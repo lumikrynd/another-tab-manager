@@ -4,8 +4,8 @@ import * as debug from './debug.ts'
 
 export function generateHtml(tabs: data.TabCollection, renderInfo: RenderInfo) {
   const content = document.createElement("div");
-  const debugBox = createDebugElement(renderInfo);
-  content.appendChild(debugBox);
+  content.appendChild(createDebugElement(renderInfo));
+  content.appendChild(createDebugElement(renderInfo));
 
   for (const tab of tabs) {
     const node = createTabElement(tab, renderInfo);
