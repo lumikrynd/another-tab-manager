@@ -30,6 +30,7 @@ async function renderTabs() {
     functionality: {
       clickTab: act.makeTabActive,
       middleClickTab: act.closeTab,
+      drag: act.moveTab,
     }
   };
 

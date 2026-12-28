@@ -1,5 +1,5 @@
 import * as data from '../tab-structure/data-structure.ts'
-import { type Action } from '../actions/index.ts'
+import { type Action, type DragAction } from '../actions/index.ts'
 import * as debug from './debug.ts'
 import * as pe from './panel-events.ts'
 
@@ -38,9 +38,10 @@ function createTabElement(
   let onclick = !isActive ? info.functionality.clickTab : null;
 
   pe.ConnectPanelEvents(node, {
-    id: `${tab.id}`,
+    id: `Tab_${tab.id}`,
     leftClick: () => onclick?.(tab, info),
     middleClick: () => info.functionality.middleClickTab?.(tab, info),
+    drag: info.functionality.drag,
   });
 
   return node;
@@ -74,6 +75,7 @@ export interface RenderInfo {
 export class functionBinding {
   clickTab?: Action;
   middleClickTab?: Action;
+  drag?: DragAction;
 }
 
 function createDebugElement(renderInfo: RenderInfo) {

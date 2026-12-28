@@ -8,3 +8,4 @@ export interface ActionInfo {
 };
 
 export type Action = (tab: Tab, info: ActionInfo) => Promise<void>
+export type DragAction = (from: string, to:string) => Promise<void>

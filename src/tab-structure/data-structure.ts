@@ -73,7 +73,7 @@ export class TabCollection implements Iterable<Tab> {
     }
   }
 
-  private getIndex(id: number): number {
+  getIndex(id: number): number {
     let index = this.inner.findIndex((tab) => tab.id == id);
     assert(index >= 0, "invalid index")
     return index;
