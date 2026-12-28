@@ -1,30 +1,21 @@
+import * as pe from "./panel-events.ts";
+
+let debugId: number = 1;
+
 export function createDebugElement(infoText: string) {
   const debugBox = document.createElement("div");
   debugBox.innerHTML = infoText;
 
-  debugBox.onclick = debugClick("onclick");
-  debugBox.onauxclick = debugClick("onauxclick");
-  debugBox.onmousedown = debugClick("onmousedown")
-  debugBox.onpointerdown = debugClick("onpointerdown")
-  debugBox.onmouseup = debugClick("onmouseup")
-  debugBox.onpointerup = debugClick("onpointerup")
-
-  preventRightClickContextMenu(debugBox);
+  let eventInfo: pe.EventInfo = {
+    id: `Debug_${debugId++}`,
+    leftClick: () => console.log("Left click"),
+    rightClick: () => console.log("right click"),
+    middleClick: () => console.log("middle click"),
+    backClick: () => console.log("back click"),
+    forwardClick: () => console.log("forward click"),
+    drag: ((a, b) => console.log(`My drag event: ${a} -> ${b}`))
+  }
+  pe.ConnectPanelEvents(debugBox, eventInfo);
 
   return debugBox;
-}
-
-function debugClick(name: string): (event: MouseEvent) => Promise<void> {
-  return async function(event: MouseEvent) {
-    event.preventDefault()
-    console.log(`${name} -- button: ${event.button}, buttons: ${event.buttons}`);
-  }
-}
-
-function preventRightClickContextMenu(item: GlobalEventHandlers) {
-  item.oncontextmenu = (event: PointerEvent) => {
-    if (event.button === 2) {
-      event.preventDefault()
-    }
-  }
 }

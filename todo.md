@@ -1,5 +1,9 @@
 # Stuff I want to do
 
+- Architecture problems
+  - Look through actions for more graceful changes of tab-collection
+  - Tab-structure logic re-factor
+
 - (done) Keep all tabs except active on the main window
 - (done) Introduce independent tab datastructure to avoid being limited by native data-structure
   - (done) Require not regenerating everything shown each time as I do now.

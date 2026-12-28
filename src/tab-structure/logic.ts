@@ -7,6 +7,13 @@ export function register_events() {
   browser.tabs.onRemoved.addListener(deleted);
   browser.tabs.onCreated.addListener(created);
   browser.tabs.onActivated.addListener(activated);
+
+  registerRender(async () => {
+    // If the message is send from a tab, send it out to all tabs...
+    // This is a workaround for the sidebar changing the collection
+    // not automatically updating.
+    makeWindowsRender();
+  })
 }
 
 export async function initialize() {
@@ -47,7 +54,6 @@ async function updated(
   await modifyTabs((tabs) => {
     tabs.updateTab(tab);
   })
-  makeWindowsRender();
 }
 
 async function deleted(
@@ -56,8 +62,6 @@ async function deleted(
   await modifyTabs((tabs) => {
     tabs.remove(tabId);
   })
-
-  makeWindowsRender();
 }
 
 async function created(
@@ -65,18 +69,21 @@ async function created(
   await modifyTabs((tabs) => {
     tabs.Append(tab);
   })
-  makeWindowsRender();
 }
 
 async function activated(
   activeInfo: Browser.tabs.OnActivatedInfo) {
+  // Nothing to do, active tab isn't a concept in the data structure
+  // TODO, remove from here for the reason above (and mentioned further down)
   makeWindowsRender();
 }
 
-async function modifyTabs(func: (t: data.TabCollection) => void) {
+export async function modifyTabs(func: (t: data.TabCollection) => void) {
   let tabs = await getTabs();
   func(tabs);
   await storeTabs(tabs);
+
+  makeWindowsRender();
 }
 
 /** Temporary logic which rebuild everything */
@@ -86,6 +93,8 @@ async function rebuild_everything() {
   await storeTabs(tabs);
 }
 
+// TODO, change "render" concept here to "tab structure updated"
+// This file should be focused on what the collection is doing, not what the sidebar is supposed to do.
 const RENDER_MESSAGE = "rebuild tabs"
 
 function makeWindowsRender() {

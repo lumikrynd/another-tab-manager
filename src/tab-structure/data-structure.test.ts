@@ -12,19 +12,11 @@ test('Test tab collection can enumerate after serialization', () => {
 })
 
 test('delete', () => {
-  let rawTabs = [
-    createBrowserTab(1),
-    createBrowserTab(2),
-    createBrowserTab(3),
-    createBrowserTab(4),
-  ];
-
-  let structure = data.TabCollection.createFromTabs(rawTabs);
+  let structure = createTabCollection(1, 2, 3, 4)
   structure.remove(3);
 
-  let ids = Array.from(structure, (t) => t.id);
-
-  expect(ids).toStrictEqual([1, 2, 4]);
+  let expected = createTabCollection(1, 2, 4)
+  expect(structure).toStrictEqual(expected);
 })
 
 test('update', () => {
@@ -35,10 +27,9 @@ test('update', () => {
     createBrowserTab(4, "4"),
   ];
 
-  let change = createBrowserTab(3, "updated");
-
   let structure = data.TabCollection.createFromTabs(rawTabs);
 
+  let change = createBrowserTab(3, "updated");
   rawTabs[2] = change;
   let expected = data.TabCollection.createFromTabs(rawTabs)
 
@@ -48,6 +39,26 @@ test('update', () => {
   expect(structure).toStrictEqual(expected);
 })
 
+test('move down', () => {
+  let structure = createTabCollection(1, 2, 3, 4)
+  structure.move(1, 3);
+
+  let expected = createTabCollection(1, 3, 2, 4)
+  expect(structure).toStrictEqual(expected);
+})
+
+test('move up', () => {
+  let structure = createTabCollection(1, 2, 3, 4)
+  structure.move(2, 0);
+
+  let expected = createTabCollection(3, 1, 2, 4)
+  expect(structure).toStrictEqual(expected);
+})
+
+function createTabCollection(...ids: number[]): data.TabCollection {
+  let tabs = ids.map(id => createBrowserTab(id))
+  return data.TabCollection.createFromTabs(tabs)
+}
 
 function createBrowserTab(
   id: number,

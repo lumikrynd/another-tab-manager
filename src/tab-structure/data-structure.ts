@@ -46,13 +46,34 @@ export class TabCollection implements Iterable<Tab> {
     this.inner.splice(index, 1, t)
   }
 
+  /**Move item from one index to another
+  *
+  * Note: The end index is calculated before movement,
+  * this means the item might not have the exact index after
+  * this operation is done.
+  * */
+  move(from: number, to: number) {
+    assert(from >= 0, "move, invalid from");
+    assert(to >= 0, "move, invalid to");
+
+    let item = this.inner[from];
+    if (from < to) {
+      this.inner.splice(to, 0, item);
+      this.inner.splice(from, 1);
+    }
+    else {
+      this.inner.splice(from, 1)
+      this.inner.splice(to, 0, item)
+    }
+  }
+
   *[Symbol.iterator](): Generator<Tab> {
     for (const tab of this.inner) {
       yield tab;
     }
   }
 
-  private getIndex(id: number) : number {
+  getIndex(id: number): number {
     let index = this.inner.findIndex((tab) => tab.id == id);
     assert(index >= 0, "invalid index")
     return index;

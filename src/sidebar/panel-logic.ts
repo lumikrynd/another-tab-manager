@@ -1,11 +1,12 @@
 import * as data from '../tab-structure/data-structure.ts'
-import { type Action } from '../actions/index.ts'
+import { type Action, type DragAction } from '../actions/index.ts'
 import * as debug from './debug.ts'
+import * as pe from './panel-events.ts'
 
 export function generateHtml(tabs: data.TabCollection, renderInfo: RenderInfo) {
   const content = document.createElement("div");
-  const debugBox = createDebugElement(renderInfo);
-  content.appendChild(debugBox);
+  content.appendChild(createDebugElement(renderInfo));
+  content.appendChild(createDebugElement(renderInfo));
 
   for (const tab of tabs) {
     const node = createTabElement(tab, renderInfo);
@@ -33,27 +34,15 @@ function createTabElement(
     node.setAttribute("state", tabState);
   }
 
-  if (!isActive) { //TODO: IsActive should be injected in some way too... or have a separate action for active tabs
-    node.addEventListener("click", async _ => {
-      await (info.functionality.clickTab ?? empty)(tab, info)
-    })
-  }
+  //func.clickActiveTab could be used instead of null
+  let onclick = !isActive ? info.functionality.clickTab : null;
 
-  node.onauxclick = async (event) => {
-    event.preventDefault();
-
-    switch (event.button) {
-      case 0:
-        break;
-      case 1:
-        await (info.functionality.middleClickTab ?? empty)(tab, info)
-        break;
-    }
-  }
-
-  node.oncontextmenu = (e) => {
-    e.preventDefault();
-  };
+  pe.ConnectPanelEvents(node, {
+    id: `Tab_${tab.id}`,
+    leftClick: () => onclick?.(tab, info),
+    middleClick: () => info.functionality.middleClickTab?.(tab, info),
+    drag: info.functionality.drag,
+  });
 
   return node;
 }
@@ -86,9 +75,8 @@ export interface RenderInfo {
 export class functionBinding {
   clickTab?: Action;
   middleClickTab?: Action;
+  drag?: DragAction;
 }
-
-const empty = () => Promise.resolve()
 
 function createDebugElement(renderInfo: RenderInfo) {
   const infoText = `Base page: ${renderInfo.mainWindow}, this: ${renderInfo.currentWindow}`;

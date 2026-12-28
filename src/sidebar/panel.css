@@ -37,3 +37,8 @@ body {
 #content > div[state=loaded] {
   background-color: darkgrey
 }
+
+/* Highlight breaks functionality */
+* {
+  user-select: none;
+}
