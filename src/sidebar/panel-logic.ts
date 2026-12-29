@@ -6,7 +6,6 @@ import * as pe from './panel-events.ts'
 export function generateHtml(tabs: data.TabCollection, renderInfo: RenderInfo) {
   const content = document.createElement("div");
   content.appendChild(createDebugElement(renderInfo));
-  content.appendChild(createDebugElement(renderInfo));
 
   for (const tab of tabs) {
     const node = createTabElement(tab, renderInfo);
