@@ -1,12 +1,12 @@
 import { browser } from '@wxt-dev/browser';
-import { initializeMainWindow } from './mainWindow.ts'
-import * as tabEvents from './tab-structure/events.ts'
-import * as modifyTabs from './tab-structure/storage.ts';
+import * as mainWindow from './mainWindow.ts'
+import * as integration from './tab-structure/browserIntegration.ts';
+import * as tabStorage from './tab-structure/storage.ts';
 
-registerStartup(initializeMainWindow)
-registerStartup(modifyTabs.initialize)
+registerStartup(mainWindow.initializeMainWindow)
+registerStartup(tabStorage.initialize)
 
-tabEvents.register_background_events();
+integration.listenToBrowserEvents();
 
 function registerStartup(init: () => any) {
   browser.runtime.onStartup.addListener(init);
