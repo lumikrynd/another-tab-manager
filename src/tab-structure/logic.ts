@@ -78,13 +78,6 @@ export async function modifyTabs(func: (t: data.TabCollection) => void) {
   makeWindowsRender();
 }
 
-/** Temporary logic which rebuild everything */
-async function rebuild_everything() {
-  let raw = await browser.tabs.query({});
-  let tabs = data.TabCollection.createFromTabs(raw);
-  await storeTabs(tabs);
-}
-
 // TODO, change "render" concept here to "tab structure updated"
 // This file should be focused on what the collection is doing, not what the sidebar is supposed to do.
 const RENDER_MESSAGE = "rebuild tabs"
