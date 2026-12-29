@@ -1,6 +1,7 @@
 import { browser } from '@wxt-dev/browser';
 import * as data from '../tab-structure/data-structure.ts'
 import * as tabEvents from '../tab-structure/events.ts'
+import * as tabStorage from '../tab-structure/storage.ts';
 import * as pl from './panel-logic.ts'
 import * as mw from '../mainWindow.ts'
 import * as act from '../actions/index.ts'
@@ -48,7 +49,7 @@ async function getActive(): Promise<number[]> {
 }
 
 async function getTabs(): Promise<data.TabCollection> {
-  return tabEvents.getTabs()
+  return tabStorage.getTabs()
     .then(
       x => x,
       e => {
