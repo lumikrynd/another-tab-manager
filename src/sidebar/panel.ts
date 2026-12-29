@@ -14,6 +14,11 @@ const [mainWindow, currentWindow] = await Promise.all([
 tabEvents.addListenerTabsModified(renderTabs)
 browser.tabs.onActivated.addListener(renderTabs);
 
+document.ondragstart = (e: DragEvent) => {
+  // prevent drag ghost of entire sidebar panel. (see commit msg)
+  e.preventDefault()
+}
+
 await renderTabs();
 
 if (mainWindow != currentWindow)
