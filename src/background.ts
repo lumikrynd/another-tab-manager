@@ -1,11 +1,11 @@
 import { browser } from '@wxt-dev/browser';
 import { initializeMainWindow } from './mainWindow.ts'
-import * as tabLogic from './tab-structure/logic.ts'
+import * as tabEvents from './tab-structure/events.ts'
 
 registerStartup(initializeMainWindow)
-registerStartup(tabLogic.initialize)
+registerStartup(tabEvents.initialize)
 
-tabLogic.register_events();
+tabEvents.register_background_events();
 
 function registerStartup(init: () => any) {
   browser.runtime.onStartup.addListener(init);
