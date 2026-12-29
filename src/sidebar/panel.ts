@@ -11,6 +11,7 @@ const [mainWindow, currentWindow] = await Promise.all([
 ])
 
 logic.registerRender(renderTabs)
+browser.tabs.onActivated.addListener(renderTabs);
 
 await renderTabs();
 

@@ -6,7 +6,6 @@ export function register_events() {
   browser.tabs.onUpdated.addListener(updated);
   browser.tabs.onRemoved.addListener(deleted);
   browser.tabs.onCreated.addListener(created);
-  browser.tabs.onActivated.addListener(activated);
 
   registerRender(async () => {
     // If the message is send from a tab, send it out to all tabs...
@@ -69,13 +68,6 @@ async function created(
   await modifyTabs((tabs) => {
     tabs.Append(tab);
   })
-}
-
-async function activated(
-  activeInfo: Browser.tabs.OnActivatedInfo) {
-  // Nothing to do, active tab isn't a concept in the data structure
-  // TODO, remove from here for the reason above (and mentioned further down)
-  makeWindowsRender();
 }
 
 export async function modifyTabs(func: (t: data.TabCollection) => void) {
