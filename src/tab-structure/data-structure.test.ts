@@ -43,7 +43,7 @@ test('move down', () => {
   let structure = createTabCollection(1, 2, 3, 4)
   structure.move(1, 3);
 
-  let expected = createTabCollection(1, 3, 2, 4)
+  let expected = createTabCollection(1, 3, 4, 2)
   expect(structure).toStrictEqual(expected);
 })
 

@@ -47,10 +47,6 @@ export class TabCollection implements Iterable<Tab> {
   }
 
   /**Move item from one index to another
-  *
-  * Note: The end index is calculated before movement,
-  * this means the item might not have the exact index after
-  * this operation is done.
   * */
   move(from: number, to: number) {
     assert(from >= 0, "move, invalid from");
@@ -58,8 +54,8 @@ export class TabCollection implements Iterable<Tab> {
 
     let item = this.inner[from];
     if (from < to) {
-      this.inner.splice(to, 0, item);
       this.inner.splice(from, 1);
+      this.inner.splice(to, 0, item);
     }
     else {
       this.inner.splice(from, 1)
