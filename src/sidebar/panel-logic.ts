@@ -14,35 +14,51 @@ export function generateHtml(tabs: data.TabCollection, renderInfo: RenderInfo) {
   return content;
 }
 
-function basicDivElement(text: string) {
-  const node = document.createElement("div");
-  node.innerHTML = text;
-  node.setAttribute("title", text)
-  return node;
-}
-
 function createTabElement(
   tab: data.Tab,
   info: RenderInfo) {
+  let tabDiv = createTabHtml(tab, info)
+  addTabEvents(tabDiv, tab, info)
+  return tabDiv;
+}
+
+function createTabHtml(tab: data.Tab, info: RenderInfo)
+  : HTMLDivElement {
   const isActive = info.activeTabs.some(id => id == tab.id);
+  const node = basicDivElement("tab");
+
+  const titleNode = basicDivElement("title");
   const text = createTabText(tab);
-  const node = basicDivElement(text);
+  titleNode.innerHTML = text;
+  titleNode.setAttribute("title", text)
+
+  node.appendChild(titleNode)
 
   const tabState = getTabState(tab, isActive, info.currentWindow);
   if (tabState) {
     node.setAttribute("state", tabState);
   }
 
+  return node
+}
+
+function addTabEvents(tabElement: HTMLElement, tab: data.Tab, info: RenderInfo) {
+  const isActive = info.activeTabs.some(id => id == tab.id);
+
   //func.clickActiveTab could be used instead of null
   let onclick = !isActive ? info.functionality.clickTab : null;
 
-  pe.ConnectPanelEvents(node, {
+  pe.ConnectPanelEvents(tabElement, {
     id: `Tab_${tab.id}`,
     leftClick: () => onclick?.(tab, info),
     middleClick: () => info.functionality.middleClickTab?.(tab, info),
     drag: info.functionality.drag,
   });
+}
 
+function basicDivElement(type: string) {
+  const node = document.createElement("div");
+  node.classList.add(type);
   return node;
 }
 
@@ -57,11 +73,9 @@ function getTabState(
 }
 
 function createTabText(tab: data.Tab): string {
-  const id = tab.id.toString();
   const title = tab.title;
-  const window = tab.windowId;
 
-  return `${id} (${window}) - "${title}"`
+  return `${title}`
 }
 
 export interface RenderInfo {

@@ -4,6 +4,7 @@ let debugId: number = 1;
 
 export function createDebugElement(infoText: string) {
   const debugBox = document.createElement("div");
+  debugBox.classList.add("debug")
   debugBox.innerHTML = infoText;
 
   let eventInfo: pe.EventInfo = {

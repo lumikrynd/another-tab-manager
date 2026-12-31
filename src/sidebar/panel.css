@@ -22,20 +22,29 @@ body {
   overflow:hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  background-color: grey;
   cursor: default;
 }
 
-#content > div[state=current] {
+.tab {
+  background-color: grey;
+}
+
+.tab[state=current] {
   background-color: lightgreen;
 }
 
-#content > div[state=other] {
+.tab[state=other] {
   background-color: #EE9090;
 }
 
-#content > div[state=loaded] {
+.tab[state=loaded] {
   background-color: darkgrey
+}
+
+#content > .debug {
+  background-color: white;
+  border-style: dashed;
+  border-color: black;
 }
 
 /* Highlight breaks functionality */
