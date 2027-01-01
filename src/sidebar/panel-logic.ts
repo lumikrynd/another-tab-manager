@@ -27,12 +27,8 @@ function createTabHtml(tab: data.Tab, info: RenderInfo)
   const isActive = info.activeTabs.some(id => id == tab.id);
   const node = basicDivElement("tab");
 
-  const titleNode = basicDivElement("title");
-  const text = createTabText(tab);
-  titleNode.innerHTML = text;
-  titleNode.setAttribute("title", text)
-
-  node.appendChild(titleNode)
+  node.appendChild(makeTitleNode(tab))
+  node.appendChild(makeFavIconNode(tab))
 
   const tabState = getTabState(tab, isActive, info.currentWindow);
   if (tabState) {
@@ -40,6 +36,26 @@ function createTabHtml(tab: data.Tab, info: RenderInfo)
   }
 
   return node
+}
+
+function makeTitleNode(tab: data.Tab) {
+  const titleNode = basicDivElement("title");
+  const text = createTabText(tab);
+  titleNode.innerHTML = text;
+  titleNode.setAttribute("title", text);
+  return titleNode;
+}
+
+function makeFavIconNode(tab: data.Tab) {
+  const titleNode = basicDivElement("fav-icon");
+
+  const image = document.createElement("img");
+  image.setAttribute("src", tab.favIconUrl)
+  image.setAttribute("alt", "fav-icon")
+
+  titleNode.appendChild(image)
+
+  return titleNode;
 }
 
 function addTabEvents(tabElement: HTMLElement, tab: data.Tab, info: RenderInfo) {

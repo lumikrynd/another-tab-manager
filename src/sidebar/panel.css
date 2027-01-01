@@ -41,6 +41,17 @@ body {
   background-color: darkgrey
 }
 
+.tab > .fav-icon, .title {
+  display:inline-block;
+  width: 20px;
+  height: 20px;
+}
+
+.tab > .fav-icon > * {
+  height: 100%;
+  width: 100%;
+}
+
 #content > .debug {
   background-color: white;
   border-style: dashed;
