@@ -2,7 +2,8 @@
 
 - Architecture problems
   - Look through actions for more graceful changes of tab-collection
-  - Tab-structure logic re-factor
+  - (todo) Tab-structure logic re-factor
+  - Don't store extra data from browser-tabs in tab-structure (just read it directly)
 
 - (done) Keep all tabs except active on the main window
 - (done) Introduce independent tab datastructure to avoid being limited by native data-structure

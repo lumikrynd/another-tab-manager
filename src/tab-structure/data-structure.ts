@@ -81,16 +81,19 @@ export class Tab {
   title: string;
   windowId: number;
   discarded: boolean;
+  favIconUrl: string;
 
   constructor(tab: BrowserTabLike) {
     assert(tab.id != null, "Tab constructor: missing id")
     assert(tab.title != null, "Tab constructor: missing title")
     assert(tab.windowId != null, "Tab constructor: missing window id")
+    assert(tab.favIconUrl != null, "Tab constructor: missing favIconUrl")
 
     this.id = tab.id;
     this.title = tab.title;
     this.windowId = tab.windowId;
     this.discarded = tab.discarded ?? true;
+    this.favIconUrl = tab.favIconUrl;
   }
 }
 
@@ -101,4 +104,5 @@ export interface BrowserTabLike {
   title?: string | undefined;
   windowId?: number | undefined;
   discarded?: boolean | undefined;
+  favIconUrl?: string | undefined;
 }
