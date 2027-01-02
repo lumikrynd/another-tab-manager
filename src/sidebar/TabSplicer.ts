@@ -13,10 +13,35 @@ export class TabSplicer implements Iterable<pl.TabInfo> {
 
   *[Symbol.iterator](): Generator<pl.TabInfo, any, any> {
     for (const t of this.structure) {
-      yield {
-        tab: t,
-      }
+      yield new STab(t)
     }
   }
 }
 
+class STab implements pl.TabInfo {
+  private _structure: data.Tab;
+
+  constructor(structure: data.Tab) {
+    this._structure = structure;
+  }
+
+  get id(): number {
+    return this._structure.id
+  }
+
+  get windowId(): number {
+    return this._structure.windowId
+  }
+
+  get title(): string {
+    return this._structure.title
+  }
+
+  get discarded(): boolean {
+    return this._structure.discarded
+  }
+
+  get tab(): data.Tab {
+    return this._structure
+  }
+}

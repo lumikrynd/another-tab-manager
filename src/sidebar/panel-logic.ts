@@ -9,8 +9,7 @@ export function generateHtml(
   const content = document.createElement("div");
   content.appendChild(createDebugElement(renderInfo));
 
-  for (const tab_render of tabs) {
-    const tab = tab_render.tab;
+  for (const tab of tabs) {
     const node = createTabElement(tab, renderInfo);
     content.appendChild(node);
   }
@@ -18,14 +17,14 @@ export function generateHtml(
 }
 
 function createTabElement(
-  tab: data.Tab,
+  tab: TabInfo,
   info: RenderInfo) {
   let tabDiv = createTabHtml(tab, info)
   addTabEvents(tabDiv, tab, info)
   return tabDiv;
 }
 
-function createTabHtml(tab: data.Tab, info: RenderInfo)
+function createTabHtml(tab: TabInfo, info: RenderInfo)
   : HTMLDivElement {
   const isActive = info.activeTabs.some(id => id == tab.id);
   const node = basicDivElement("tab");
@@ -45,7 +44,7 @@ function createTabHtml(tab: data.Tab, info: RenderInfo)
   return node
 }
 
-function addTabEvents(tabElement: HTMLElement, tab: data.Tab, info: RenderInfo) {
+function addTabEvents(tabElement: HTMLElement, tab: TabInfo, info: RenderInfo) {
   const isActive = info.activeTabs.some(id => id == tab.id);
 
   //func.clickActiveTab could be used instead of null
@@ -53,8 +52,8 @@ function addTabEvents(tabElement: HTMLElement, tab: data.Tab, info: RenderInfo) 
 
   pe.ConnectPanelEvents(tabElement, {
     id: `Tab_${tab.id}`,
-    leftClick: () => onclick?.(tab, info),
-    middleClick: () => info.functionality.middleClickTab?.(tab, info),
+    leftClick: () => onclick?.(tab.tab, info),
+    middleClick: () => info.functionality.middleClickTab?.(tab.tab, info),
     drag: info.functionality.drag,
   });
 }
@@ -66,7 +65,7 @@ function basicDivElement(type: string) {
 }
 
 function getTabState(
-  tab: data.Tab,
+  tab: TabInfo,
   isActive: boolean,
   currentWindow: number) {
   if (isActive) {
@@ -75,7 +74,7 @@ function getTabState(
   return tab.discarded ? null : "loaded";
 }
 
-function createTabText(tab: data.Tab): string {
+function createTabText(tab: TabInfo): string {
   const title = tab.title;
 
   return `${title}`
@@ -95,7 +94,12 @@ export class functionBinding {
 }
 
 export interface TabInfo {
-  tab: data.Tab;
+  readonly id: number;
+  readonly windowId: number;
+  readonly title: string;
+  readonly discarded: boolean;
+
+  readonly tab: data.Tab;
 }
 
 function createDebugElement(renderInfo: RenderInfo) {
