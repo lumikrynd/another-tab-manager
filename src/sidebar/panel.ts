@@ -5,6 +5,7 @@ import * as tabStorage from '../tab-structure/storage.ts';
 import * as pl from './panel-logic.ts'
 import * as mw from '../mainWindow.ts'
 import * as act from '../actions/index.ts'
+import { TabSplicer } from './TabSplicer.ts';
 
 const [mainWindow, currentWindow] = await Promise.all([
   await mw.getMain(),
@@ -25,9 +26,10 @@ if (mainWindow != currentWindow)
   browser.tabs.onActivated.addListener(mw.sendInactiveTabsToMain)
 
 async function renderTabs() {
-  const [tabs, activeTabs] = await Promise.all([
+  const [tabStructure, activeTabs, browserTabs] = await Promise.all([
     getTabs(),
     getActive(),
+    browser.tabs.query({}),
   ]);
 
   let renderInfo: pl.RenderInfo = {
@@ -40,6 +42,8 @@ async function renderTabs() {
       drag: act.moveTab,
     }
   };
+
+  let tabs = new TabSplicer(tabStructure, browserTabs);
 
   const content = pl.generateHtml(tabs, renderInfo);
   setContentNode(content);
@@ -79,3 +83,4 @@ async function getCurrentWindow(): Promise<number | undefined> {
   let window = await browser.windows.getCurrent()
   return window.id;
 }
+

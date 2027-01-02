@@ -3,11 +3,14 @@ import { type Action, type DragAction } from '../actions/index.ts'
 import * as debug from './debug.ts'
 import * as pe from './panel-events.ts'
 
-export function generateHtml(tabs: data.TabCollection, renderInfo: RenderInfo) {
+export function generateHtml(
+  tabs: Iterable<TabInfo>,
+  renderInfo: RenderInfo) {
   const content = document.createElement("div");
   content.appendChild(createDebugElement(renderInfo));
 
-  for (const tab of tabs) {
+  for (const tab_render of tabs) {
+    const tab = tab_render.tab;
     const node = createTabElement(tab, renderInfo);
     content.appendChild(node);
   }
@@ -89,6 +92,10 @@ export class functionBinding {
   clickTab?: Action;
   middleClickTab?: Action;
   drag?: DragAction;
+}
+
+export interface TabInfo {
+  tab: data.Tab;
 }
 
 function createDebugElement(renderInfo: RenderInfo) {
