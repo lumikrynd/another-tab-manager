@@ -1,11 +1,10 @@
 import { browser } from '@wxt-dev/browser';
-import * as data from '../tab-structure/data-structure.ts'
 import * as tabEvents from '../tab-structure/events.ts'
 import * as tabStorage from '../tab-structure/storage.ts';
 import * as pl from './panel-logic.ts'
 import * as mw from '../mainWindow.ts'
 import * as act from '../actions/index.ts'
-import { TabSplicer } from './TabSplicer.ts';
+import { type TabInfo } from '../tab-structure/TabInfo.ts';
 
 const [mainWindow, currentWindow] = await Promise.all([
   await mw.getMain(),
@@ -26,10 +25,9 @@ if (mainWindow != currentWindow)
   browser.tabs.onActivated.addListener(mw.sendInactiveTabsToMain)
 
 async function renderTabs() {
-  const [tabStructure, activeTabs, browserTabs] = await Promise.all([
+  const [tabs, activeTabs] = await Promise.all([
     getTabs(),
     getActive(),
-    browser.tabs.query({}),
   ]);
 
   let renderInfo: pl.RenderInfo = {
@@ -43,8 +41,6 @@ async function renderTabs() {
     }
   };
 
-  let tabs = new TabSplicer(tabStructure, browserTabs);
-
   const content = pl.generateHtml(tabs, renderInfo);
   setContentNode(content);
 }
@@ -57,13 +53,13 @@ async function getActive(): Promise<number[]> {
   )
 }
 
-async function getTabs(): Promise<data.TabCollection> {
+async function getTabs(): Promise<Iterable<TabInfo>> {
   return tabStorage.getTabs()
     .then(
       x => x,
       e => {
         console.log(e);
-        return data.TabCollection.createEmpty()
+        throw e; //either make empty or drop this wrapper func
       }
     )
 }

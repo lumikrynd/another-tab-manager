@@ -1,6 +1,6 @@
 import type { Browser } from '@wxt-dev/browser';
-import * as data from '../tab-structure/data-structure';
-import * as pl from './panel-logic';
+import * as data from './data-structure';
+import * as pl from './TabInfo';
 
 export class TabSplicer implements Iterable<pl.TabInfo> {
   private structure: data.TabCollection;

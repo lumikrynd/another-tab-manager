@@ -1,7 +1,7 @@
-import * as data from '../tab-structure/data-structure.ts'
 import { type Action, type DragAction } from '../actions/index.ts'
 import * as debug from './debug.ts'
 import * as pe from './panel-events.ts'
+import type { TabInfo } from '../tab-structure/TabInfo.ts';
 
 export function generateHtml(
   tabs: Iterable<TabInfo>,
@@ -91,15 +91,6 @@ export class functionBinding {
   clickTab?: Action;
   middleClickTab?: Action;
   drag?: DragAction;
-}
-
-export interface TabInfo {
-  readonly id: number;
-  readonly windowId: number;
-  readonly title: string;
-  readonly discarded: boolean;
-
-  readonly tab: data.Tab;
 }
 
 function createDebugElement(renderInfo: RenderInfo) {
