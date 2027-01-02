@@ -40,8 +40,4 @@ class STab implements pl.TabInfo {
   get discarded(): boolean {
     return this._structure.discarded
   }
-
-  get tab(): data.Tab {
-    return this._structure
-  }
 }

@@ -52,8 +52,8 @@ function addTabEvents(tabElement: HTMLElement, tab: TabInfo, info: RenderInfo) {
 
   pe.ConnectPanelEvents(tabElement, {
     id: `Tab_${tab.id}`,
-    leftClick: () => onclick?.(tab.tab, info),
-    middleClick: () => info.functionality.middleClickTab?.(tab.tab, info),
+    leftClick: () => onclick?.(tab, info),
+    middleClick: () => info.functionality.middleClickTab?.(tab, info),
     drag: info.functionality.drag,
   });
 }
