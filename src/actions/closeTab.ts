@@ -1,5 +1,7 @@
-import { browser, Tab } from './actionDependencies.ts'
+import { browser, Tab, type Action } from './actionDependencies.ts'
 
-export async function closeTab(tab: Tab) {
+export const closeTab: Action = func;
+
+async function func(tab: Tab) {
   browser.tabs.remove(tab.id);
 }

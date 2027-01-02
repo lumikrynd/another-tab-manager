@@ -1,7 +1,9 @@
-import { TabCollection, modifyTabs } from './actionDependencies.ts'
+import { TabCollection, modifyTabs, type DragAction } from './actionDependencies.ts'
+
+export const moveTab: DragAction = func;
 
 const type = 'Tab';
-export async function moveTab(rawFrom: string, rawTo: string) {
+async function func(rawFrom: string, rawTo: string) {
   let from_parts = rawFrom.split('_');
   let to_parts = rawTo.split('_')
   if (from_parts[0] != type || to_parts[0] != type) return;

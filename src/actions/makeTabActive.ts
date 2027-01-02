@@ -1,7 +1,10 @@
-import { browser, Tab, type ActionInfo } from './actionDependencies.ts'
+import { browser, Tab, type ActionInfo, type Action } from './actionDependencies.ts'
+
+
+export const makeTabActive: Action = func;
 
 /** Make tab active in the current window */
-export async function makeTabActive(tab: Tab, info: ActionInfo) {
+async function func(tab: Tab, info: ActionInfo) {
   if (tab.windowId != info.currentWindow) {
     browser.tabs.move(tab.id, { index: -1, windowId: info.currentWindow })
   }
